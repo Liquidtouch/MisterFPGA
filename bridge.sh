@@ -8,7 +8,7 @@ set -e
 ##########################################################
 # User configuration
 ##########################################################
-COUNTRY=US  # Wi-Fi country code (ISO 3166-1 alpha-2)
+COUNTRY=US  # Wi-Fi country code (ISO 3166-1 alpha-2) Edit as neccesary.
 
 ##########################################################
 # Install dependencies
@@ -37,38 +37,6 @@ grep '^denyinterfaces eth0$' /etc/dhcpcd.conf || echo "denyinterfaces eth0" >> /
 ##########################################################
 cat > /etc/default/dhcp-helper <<EOF
 DHCPHELPER_OPTS="-b wlan0"
-EOF
-
-##########################################################
-# Extract existing Wi-Fi credentials
-##########################################################
-WPA_CONF=/etc/wpa_supplicant/wpa_supplicant-wlan0.conf
-
-if [ ! -f "$WPA_CONF" ]; then
-    echo "Error: $WPA_CONF not found. Connect to Wi-Fi first."
-    exit 1
-fi
-
-SSID=$(grep -m1 'ssid=' "$WPA_CONF" | cut -d'"' -f2)
-PSK=$(grep -m1 'psk=' "$WPA_CONF" | cut -d= -f2)
-
-if [ -z "$SSID" ] || [ -z "$PSK" ]; then
-    echo "Error: Could not read Wi-Fi credentials"
-    exit 1
-fi
-
-##########################################################
-# Rewrite wpa_supplicant cleanly
-##########################################################
-cat <<EOF > /etc/wpa_supplicant/wpa_supplicant.conf
-ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev
-update_config=1
-country=${COUNTRY}
-
-network={
-  ssid="${SSID}"
-  psk=${PSK}
-}
 EOF
 
 ##########################################################
@@ -117,3 +85,4 @@ systemctl enable parprouted
 
 echo "Bridge setup complete. Rebooting to apply..."
 reboot
+
